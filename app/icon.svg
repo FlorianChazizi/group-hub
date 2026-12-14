@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tab icon: Group Hub's own little test-bot on a dark rounded square
+       (dark background so it reads on both light and dark browser tabs) -->
+  <rect width="64" height="64" rx="14" fill="#1b1f2a"/>
+  <!-- antenna -->
+  <line x1="32" y1="15" x2="32" y2="9" stroke="#3ddc84" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="8" r="3.2" fill="#3ddc84"/>
+  <!-- ears -->
+  <rect x="9" y="27" width="5" height="12" rx="2.5" fill="#3ddc84"/>
+  <rect x="50" y="27" width="5" height="12" rx="2.5" fill="#3ddc84"/>
+  <!-- head -->
+  <rect x="14" y="15" width="36" height="36" rx="11" fill="#3ddc84"/>
+  <!-- visor -->
+  <rect x="19" y="24" width="26" height="13" rx="6.5" fill="#1b1f2a"/>
+  <!-- eyes -->
+  <circle cx="26" cy="30.5" r="2.8" fill="#3ddc84"/>
+  <circle cx="38" cy="30.5" r="2.8" fill="#3ddc84"/>
+  <!-- ✓ mouth: "tested" -->
+  <path d="M26 43l4 3.5 8-7" fill="none" stroke="#1b1f2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

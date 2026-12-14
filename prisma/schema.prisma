@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  playEmail    String? // Gmail used on the Play Store, if different from the login email
+  createdAt    DateTime   @default(now())
+  projects     Project[]
+  appTests     AppTest[]
+  feedback     Feedback[]
+  pushSubs     PushSub[]
+  notes        Note[]
+  likes        Like[]
+}
+
+model Project {
+  id        String     @id @default(cuid())
+  name      String
+  url       String
+  color     String? // hex like "#4f5bff"; null = picked from the id
+  emoji     String? // optional icon, e.g. "🎮"
+  focus     String? // "What to test today", set by the owner
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  tests     AppTest[]
+  feedback  Feedback[]
+}
+
+// "I used this app today": one per tester, per app, per day. Counts restart at 0 every day.
+model AppTest {
+  id        String   @id @default(cuid())
+  day       String // "YYYY-MM-DD"
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  @@unique([projectId, userId, day])
+  @@index([day])
+}
+
+// Short feedback from a tester to the app's owner ("crashed on Settings").
+model Feedback {
+  id        String   @id @default(cuid())
+  day       String // "YYYY-MM-DD"
+  content   String
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  @@index([projectId, day])
+}
+
+// One browser/phone that accepted push notifications.
+model PushSub {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+}
+
+// Legacy daily notes: no longer shown (replaced by per-app Feedback), kept so no data is lost.
+model Note {
+  id        String   @id @default(cuid())
+  day       String
+  content   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  likes     Like[]
+
+  @@unique([userId, day])
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  noteId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  @@unique([noteId, userId])
+}
