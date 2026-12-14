@@ -47,9 +47,7 @@ export async function signup(form: FormData) {
   const name = text(form, "name").slice(0, 60);
   const email = text(form, "email").toLowerCase();
   const password = String(form.get("password") ?? "");
-  const code = text(form, "code");
 
-  if (code !== process.env.INVITE_CODE) fail("Wrong invite code", "signup");
   if (!name || !email.includes("@") || password.length < 6)
     fail("Fill every field, password needs 6+ characters", "signup");
   if (await db.user.findUnique({ where: { email } })) fail("Email already registered", "signup");

@@ -8,7 +8,7 @@ Built mobile-first and installable on the home screen (PWA).
 
 ## Features
 
-- **Invite-only sign-up**: members join with a shared invite code. Logins last 30 days and renew on every visit.
+- **Open sign-up**: anyone with the link creates an account with email and password. Logins last 30 days and renew on every visit.
 - **Today**: every member's app as a to-do list, with untested apps first. Tapping **Open app** marks it as tested (with Undo). Counts reset each day. Also shows a progress bar, a 🔥 daily streak and an "All done 🎉" state.
 - **My apps**: add your app (name, testing link, emoji, color), then follow:
   - a readiness badge (12 active testers × 14 days)
@@ -51,7 +51,6 @@ Create a `.env` file in the project root. It is ignored by git, so never commit 
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string |
 | `SESSION_SECRET` | Long random string used to sign login cookies |
-| `INVITE_CODE` | The code people need to sign up |
 | `APP_TIMEZONE` | When "today" rolls over, e.g. `Europe/Athens` |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Push notifications: public key |
 | `VAPID_PRIVATE_KEY` | Push notifications: private key |
@@ -125,5 +124,5 @@ The readiness badge is an estimate. Google counts testers who stay *opted in*, w
 
 ## Managing the group
 
-- **Stop new sign-ups:** change `INVITE_CODE`.
-- **Remove a member:** delete their row in `npx prisma studio`. Their apps, tests and feedback are deleted with it.
+- **Make someone admin:** `npm run make-admin -- their@email.com` (add `--remove` to undo). Admins see the dashboard at `/admin`.
+- **Remove a member:** use **Remove** on the admin dashboard, or delete their row in `npx prisma studio`. Their apps, tests and feedback are deleted with it.

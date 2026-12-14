@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <div className="auth">
       <h1>Group Hub</h1>
       <p className="muted">
-        {isSignup ? "Got an invite code? Create your account." : "Welcome back. Log in to continue."}
+        {isSignup ? "Create your account to start testing." : "Welcome back. Log in to continue."}
       </p>
 
       {typeof error === "string" && <p className="error">{error}</p>}
@@ -31,7 +31,6 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             minLength={6}
             required
           />
-          <input name="code" placeholder="Invite code" required />
           <button className="btn">Sign up</button>
         </form>
       ) : (
@@ -56,7 +55,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </>
         ) : (
           <>
-            New here? <Link href="/login?mode=signup">Join with an invite code</Link>
+            New here? <Link href="/login?mode=signup">Create an account</Link>
           </>
         )}
       </p>
