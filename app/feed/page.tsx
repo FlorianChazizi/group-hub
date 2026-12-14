@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { lastDays, requireUser, today } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { getUser, lastDays, requireUserId, today } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { streak } from "@/lib/testing";
 import { AppIcon } from "@/components/AppIcon";
@@ -9,11 +10,13 @@ import { InstallCard } from "@/components/Pwa";
 import { sendFeedback } from "../actions";
 
 export default async function Today() {
-  const user = await requireUser();
+  const userId = await requireUserId(); // cookie only, no database trip
   const day = today();
   const since = lastDays(day, 120)[0];
 
-  const [projects, myTestDays] = await Promise.all([
+  // Everything in ONE parallel round: the user's name (shared with the top bar), apps, streak days
+  const [user, projects, myTestDays] = await Promise.all([
+    getUser(),
     db.project.findMany({
       orderBy: { createdAt: "asc" },
       include: {
@@ -22,11 +25,12 @@ export default async function Today() {
       },
     }),
     db.appTest.findMany({
-      where: { userId: user.id, day: { gte: since } },
+      where: { userId, day: { gte: since } },
       select: { day: true },
       distinct: ["day"],
     }),
   ]);
+  if (!user) redirect("/login"); // account was deleted
 
   const testedByMe = (p: (typeof projects)[number]) => p.tests.some((t) => t.userId === user.id);
   // Your to-do list: untested apps first, tested ones sink to the bottom

@@ -1,15 +1,17 @@
-import { requireUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireUserId } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ActionForm, SubmitButton } from "@/components/ActionForm";
 import { InstallCard, ReminderToggle } from "@/components/Pwa";
 import { changePassword, logout, updateProfile } from "../actions";
 
 export default async function Profile() {
-  const { id } = await requireUser();
-  const user = await db.user.findUniqueOrThrow({
+  const id = await requireUserId(); // cookie only, no database trip
+  const user = await db.user.findUnique({
     where: { id },
     select: { name: true, email: true, playEmail: true },
   });
+  if (!user) redirect("/login"); // account was deleted
 
   return (
     <>

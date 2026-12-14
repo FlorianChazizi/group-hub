@@ -1,9 +1,9 @@
-import { lastDays, requireUser, today } from "@/lib/auth";
+import { lastDays, requireUserId, today } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { appColor, appGlyph, streak } from "@/lib/testing";
 
 export default async function Members() {
-  const me = await requireUser();
+  const myId = await requireUserId(); // cookie only, no database trip
   const day = today();
   const since = lastDays(day, 120)[0];
 
@@ -44,13 +44,13 @@ export default async function Members() {
       {users.map((u) => {
         const s = streak(daysByUser.get(u.id) ?? [], day);
         return (
-          <div key={u.id} className={"card" + (u.id === me.id ? " mine" : "")}>
+          <div key={u.id} className={"card" + (u.id === myId ? " mine" : "")}>
             <div className="card-row">
               <span className="avatar">{u.name.charAt(0).toUpperCase()}</span>
               <div className="app-body">
                 <strong>
                   {u.name}
-                  {u.id === me.id && <span className="muted"> (you)</span>}
+                  {u.id === myId && <span className="muted"> (you)</span>}
                 </strong>
                 <a href={`mailto:${u.email}`} className="small ellipsis">
                   {u.email}

@@ -1,4 +1,4 @@
-import { lastDays, requireUser, toDay, today } from "@/lib/auth";
+import { lastDays, requireUserId, toDay, today } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
   ACTIVE_WINDOW,
@@ -14,13 +14,15 @@ import { ActionForm, SubmitButton } from "@/components/ActionForm";
 import { addProject, deleteProject, setFocus, updateProject } from "../actions";
 
 export default async function MyApps() {
-  const user = await requireUser();
+  const userId = await requireUserId(); // cookie only, no database trip
   const day = today();
   const days = lastDays(day, TARGET_DAYS); // oldest → today
   const activeSince = days[days.length - ACTIVE_WINDOW];
 
-  const projects = await db.project.findMany({
-    where: { userId: user.id },
+  // All three queries in ONE parallel round (they used to run one after another)
+  const [projects, testers, firstTests] = await Promise.all([
+  db.project.findMany({
+    where: { userId },
     orderBy: { createdAt: "desc" },
     include: {
       tests: { where: { day: { gte: days[0] } }, select: { userId: true, day: true } },
@@ -30,19 +32,14 @@ export default async function MyApps() {
         include: { user: { select: { name: true } } },
       },
     },
-  });
-  const ids = projects.map((p) => p.id);
-
-  const [testers, firstTests] = await Promise.all([
+  }),
     db.user.findMany({
-      where: { id: { not: user.id } },
+      where: { id: { not: userId } },
       orderBy: { name: "asc" },
       select: { id: true, name: true, email: true, playEmail: true },
     }),
-    // the first day anyone tested each app = when its 14-day clock started
-    ids.length
-      ? db.appTest.groupBy({ by: ["projectId"], where: { projectId: { in: ids } }, _min: { day: true } })
-      : Promise.resolve([]),
+    // the first day anyone tested each of my apps = when its 14-day clock started
+    db.appTest.groupBy({ by: ["projectId"], where: { project: { userId } }, _min: { day: true } }),
   ]);
   const firstDay = new Map(firstTests.map((f) => [f.projectId, f._min.day]));
   const playEmail = (t: (typeof testers)[number]) => t.playEmail || t.email;

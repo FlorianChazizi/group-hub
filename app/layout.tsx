@@ -30,9 +30,16 @@ async function Chrome() {
         <Link href="/feed" className="brand">
           Group Hub
         </Link>
-        <Link href="/profile" className="avatar sm" aria-label="Your profile">
-          {user.name.charAt(0).toUpperCase()}
-        </Link>
+        <div className="topbar-right">
+          {user.role === "ADMIN" && (
+            <Link href="/admin" className="admin-link">
+              Admin
+            </Link>
+          )}
+          <Link href="/profile" className="avatar sm" aria-label="Your profile">
+            {user.name.charAt(0).toUpperCase()}
+          </Link>
+        </div>
       </header>
       <BottomNav />
     </>

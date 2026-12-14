@@ -7,11 +7,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
   id           String     @id @default(cuid())
   email        String     @unique
   name         String
   passwordHash String
+  role         Role       @default(USER)
   playEmail    String? // Gmail used on the Play Store, if different from the login email
   createdAt    DateTime   @default(now())
   projects     Project[]
